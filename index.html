@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Empathy Mapping</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(120deg, #070831 0%, #000000 50%, #310606 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-100px) translateX(50px); }
+    }
+
+    /* Header */
+    .header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 30px 20px 20px;
+      background: linear-gradient(180deg, rgba(26, 26, 62, 0.6) 0%, transparent 100%);
+    }
+
+    .header h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+      letter-spacing: 2px;
+      animation: fadeInDown 0.8s ease;
+    }
+
+    .header p {
+      color: #aaa;
+      font-size: 1.1rem;
+      font-weight: 300;
+      animation: fadeInUp 0.8s ease 0.2s both;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Selector Section */
+    .selector {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 100px;
+      margin-top: 40px;
+      padding: 0 40px;
+      flex-wrap: wrap;
+    }
+
+    /* Circle Wrapper */
+    .circle-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeInScale 0.6s ease backwards;
+    }
+
+    .circle-wrapper:nth-child(1) {
+      animation-delay: 0.3s;
+    }
+
+    .circle-wrapper:nth-child(2) {
+      animation-delay: 0.5s;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Circle */
+    .circle {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .circle::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.2));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .circle:hover::before {
+      opacity: 1;
+    }
+
+    .circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.6) contrast(1.1);
+      transition: all 0.4s ease;
+    }
+
+    .circle:hover {
+      transform: scale(1.08) translateY(-8px);
+    }
+
+    .circle:hover img {
+      filter: brightness(0.85) contrast(1.2);
+    }
+
+    /* Reliance - Red Theme */
+    .circle.reliance:hover {
+      box-shadow:
+        0 0 30px rgba(255, 60, 60, 0.7),
+        0 0 60px rgba(255, 60, 60, 0.4),
+        0 20px 50px rgba(0, 0, 0, 0.6);
+      border-color: rgba(255, 80, 80, 0.5);
+    }
+
+    /* Decathlon - Blue Theme */
+    .circle.decathlon:hover {
+      box-shadow:
+        0 0 30px rgba(79, 195, 247, 0.8),
+        0 0 60px rgba(79, 195, 247, 0.4),
+        0 20px 50px rgba(0, 0, 0, 0.6);
+      border-color: rgba(79, 195, 247, 0.5);
+    }
+
+    /* Labels */
+    .label {
+      margin-top: 20px;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      font-weight: 600;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+    }
+
+    .circle-wrapper:hover .label {
+      transform: translateY(-4px);
+    }
+
+    .reliance-text {
+      color: rgba(255, 80, 80, 1);
+      text-shadow: 0 0 20px rgba(255, 80, 80, 0.5);
+    }
+
+    .decathlon-text {
+      color: rgba(79, 195, 247, 1);
+      text-shadow: 0 0 20px rgba(79, 195, 247, 0.5);
+    }
+
+    /* Overlay */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Modal Base */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 800px;
+      max-height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 50px;
+      z-index: 200;
+      border-radius: 20px;
+      box-shadow: 0 25px 100px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      opacity: 0;
+      transform: translate(-50%, -48%) scale(0.9);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      backdrop-filter: blur(20px);
+    }
+
+    /* Decathlon Modal - Blue Gradient */
+    .modal.decathlon-modal {
+      background: linear-gradient(120deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 2, 0.95) 50%, rgba(1, 1, 26, 0.95) 100%);
+    }
+
+    /* Reliance Modal - Red Gradient */
+    .modal.reliance-modal {
+      background: linear-gradient(120deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.95) 50%, rgba(27, 2, 2, 0.95) 100%);
+    }
+
+    .modal.active {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Custom Scrollbar for Decathlon */
+    .modal.decathlon-modal::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .modal.decathlon-modal::-webkit-scrollbar-track {
+      background: rgba(79, 195, 247, 0.1);
+      border-radius: 10px;
+    }
+
+    .modal.decathlon-modal::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(79, 195, 247, 0.6), rgba(79, 195, 247, 0.9));
+      border-radius: 10px;
+    }
+
+    .modal.decathlon-modal::-webkit-scrollbar-thumb:hover {
+      background: rgba(79, 195, 247, 1);
+    }
+
+    /* Custom Scrollbar for Reliance */
+    .modal.reliance-modal::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .modal.reliance-modal::-webkit-scrollbar-track {
+      background: rgba(255, 60, 60, 0.1);
+      border-radius: 10px;
+    }
+
+    .modal.reliance-modal::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(255, 60, 60, 0.6), rgba(255, 60, 60, 0.9));
+      border-radius: 10px;
+    }
+
+    .modal.reliance-modal::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 60, 60, 1);
+    }
+
+    /* Close Button */
+    .close {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      cursor: pointer;
+      font-size: 32px;
+      color: #aaa;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      transform: rotate(90deg);
+    }
+
+    .empathy {
+      display: none;
+    }
+
+    .empathy h2 {
+      font-size: 2rem;
+      color: #ffffff;
+      margin: 0;
+      padding-top: 4px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .empathy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .inline-close {
+      font-size: 28px;
+      color: #aaa;
+      cursor: pointer;
+      line-height: 1;
+      padding: 6px 10px;
+      border-radius: 50%;
+      transition: all 0.25s ease;
+    }
+
+    .inline-close:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      transform: rotate(90deg);
+    }
+
+    .empathy-section {
+      margin-bottom: 28px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      border-left: 4px solid;
+      transition: all 0.3s ease;
+    }
+
+    .empathy-section:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateX(5px);
+    }
+
+    .empathy h3 {
+      color: #ffffff;
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empathy h3::before {
+      content: '▸';
+      color: #f5c518;
+    }
+
+    .empathy p {
+      color: #ddd;
+      line-height: 1.7;
+      font-size: 1.0rem;
+      font-weight: 200;
+    }
+
+    #decathlon .empathy-section { border-color: #4fc3f7; }
+    #reliance .empathy-section { border-color: #ff3c3c; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2.5rem;
+      }
+
+      .selector {
+        gap: 60px;
+        margin-top: 40px;
+      }
+
+      .circle {
+        width: 220px;
+        height: 220px;
+      }
+
+      .modal {
+        padding: 30px;
+      }
+
+      .empathy h2 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+  <!-- Header -->
+  <header class="header">
+    <h1>EMPATHY MAPPING</h1>
+    <p>Click on a retail context to explore the user mindset</p>
+  </header>
+
+  <!-- Circles -->
+  <section class="selector">
+    <!-- Decathlon -->
+    <div class="circle-wrapper">
+      <div class="circle decathlon" onclick="openModal('decathlon')">
+        <img src="assets/decathlon.jpg" alt="Decathlon" />
+      </div>
+      <p class="label decathlon-text">Decathlon</p>
+    </div>
+
+    <!-- Reliance -->
+    <div class="circle-wrapper">
+      <div class="circle reliance" onclick="openModal('reliance')">
+        <img src="assets/reliance.jpg" alt="Reliance Mart" />
+      </div>
+      <p class="label reliance-text">Reliance Mart</p>
+    </div>
+  </section>
+
+  <!-- Modal Overlay -->
+  <div id="overlay" class="overlay" onclick="closeModal()"></div>
+
+  <!-- Decathlon Modal -->
+  <div id="decathlon-modal" class="modal decathlon-modal">
+    <div id="decathlon" class="empathy" style="display: block;">
+      <div class="empathy-header">
+        <h2>Empathy Map - Decathlon In-store User</h2>
+        <span class="inline-close" onclick="closeModal()">×</span>
+      </div>
+
+      <div class="empathy-section says">
+        <h3>Says</h3>
+        <p>
+          "Can I try this before buying?"<br>
+          "I want to compare different options."<br>
+          "Which product suits my activity best?"
+        </p>
+      </div>
+
+      <div class="empathy-section thinks">
+        <h3>Thinks</h3>
+        <p>
+          I want to avoid investing in equipment that doesn't suit my needs.<br>
+          Trying the product will help me feel confident about the purchase.<br>
+          There are many similar options, I need clarity.
+        </p>
+      </div>
+
+      <div class="empathy-section does">
+        <h3>Does</h3>
+        <p>
+          Inspects products physically and compares features.<br>
+          Looks for trial zones or demo availability.<br>
+          Reads product tags and seeks staff assistance when unsure.
+        </p>
+      </div>
+
+      <div class="empathy-section feels">
+        <h3>Feels</h3>
+        <p>
+          Confident when trial and guidance are available.<br>
+          Curious but slightly overwhelmed by multiple choices.<br>
+          Satisfied when the decision feels informed.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reliance Modal -->
+  <div id="reliance-modal" class="modal reliance-modal">
+    <div id="reliance" class="empathy" style="display: block;">
+      <div class="empathy-header">
+        <h2>Empathy Map – Reliance Mart User</h2>
+        <span class="inline-close" onclick="closeModal()">×</span>
+      </div>
+
+      <div class="empathy-section">
+        <h3>Says</h3>
+        <p>
+          "I need to finish shopping quickly."<br>
+          "Where can I find this item?"<br>
+          "I don't want to walk through the whole store."
+        </p>
+      </div>
+
+      <div class="empathy-section">
+        <h3>Thinks</h3>
+        <p>
+          I want to locate essential items without wasting time.<br>
+          The store layout should help me move efficiently.<br>
+          Delays will disrupt my routine.
+        </p>
+      </div>
+
+      <div class="empathy-section">
+        <h3>Does</h3>
+        <p>
+          Moves directly toward familiar aisles.<br>
+          Skips browsing and focuses on essentials.<br>
+          Asks staff only when navigation becomes unclear.
+        </p>
+      </div>
+
+      <div class="empathy-section">
+        <h3>Feels</h3>
+        <p>
+          Neutral when the store is easy to navigate.<br>
+          Impatient when items are difficult to locate.<br>
+          Relieved once shopping is completed quickly.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Create background particles
+
+
+    function openModal(id) {
+      document.getElementById('overlay').style.display = 'block';
+      const modalId = id + '-modal';
+      const modal = document.getElementById(modalId);
+      modal.style.display = 'block';
+
+      requestAnimationFrame(() => {
+        modal.classList.add('active');
+      });
+    }
+
+    function closeModal() {
+      const modals = document.querySelectorAll('.modal');
+      modals.forEach(modal => {
+        modal.classList.remove('active');
+        setTimeout(() => {
+          modal.style.display = 'none';
+        }, 300);
+      });
+      
+      setTimeout(() => {
+        document.getElementById('overlay').style.display = 'none';
+      }, 300);
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
